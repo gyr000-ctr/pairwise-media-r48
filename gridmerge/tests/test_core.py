@@ -18,11 +18,23 @@ def _norm(v):
 def _g():
     return gridmerge.GridMerge(4, 10)
 
+
+def _det_check():
+    # 同输入多次执行，合并结果必须稳定一致
+    a = _g()
+    a.add(0, 'wood', 3)
+    a.compact()
+    b = _g()
+    b.add(0, 'wood', 3)
+    b.compact()
+    return a.slots() == b.slots()
+
+
 CASES = [
-    ("add", lambda: (_g().add(0, 'wood', 5), _g().count('wood'))[1] == 5),
+    ("add", lambda: (lambda g: (g.add(0, 'wood', 5), g.count('wood'))[1] == 5)(_g())),
     ("stack_max", lambda: (lambda g: (g.add(0, 'wood', 8), g.add(1, 'wood', 5), g.compact(), g.count('wood'))[3] == 13)(_g())),
     ("slots", lambda: (lambda g: (g.add(0, 'wood', 12), g.compact(), len(g.slots()))[2] <= 3)(_g())),
-    ("compact_det", lambda: (lambda g: (g.add(0, 'wood', 3), g.compact(), g.slots()))(_g()) == (lambda g: (g.add(0, 'wood', 3), g.compact(), g.slots()))(_g())),
+    ("compact_det", lambda: _det_check()),
     ("bad_slots", lambda: _raises(lambda: gridmerge.GridMerge(0, 10))),
     ("bad_stack", lambda: _raises(lambda: gridmerge.GridMerge(4, 0))),
     ("bad_slot", lambda: _raises(lambda: _g().add(9, 'wood', 1))),
